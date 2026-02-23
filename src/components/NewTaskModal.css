@@ -14,6 +14,7 @@
   justify-content: center;
   z-index: 50;
   animation: backdrop-in var(--transition-base) ease;
+  padding: var(--space-4);
 }
 
 @keyframes backdrop-in {
@@ -33,11 +34,11 @@
   box-shadow: var(--shadow-xl);
   width: 100%;
   max-width: 540px;
-  max-height: calc(100vh - 64px);
-  margin: var(--space-4);
+  max-height: calc(100vh - 96px);
   display: flex;
   flex-direction: column;
   animation: modal-in var(--transition-base) ease;
+  overflow: hidden;
 }
 
 @keyframes modal-in {
@@ -104,6 +105,9 @@
   flex-direction: column;
   gap: var(--space-5);
   overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 /* ── Form Fields ──────────────────────────────────────────── */
