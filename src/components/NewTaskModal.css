@@ -22,6 +22,8 @@
   box-shadow: 0 8px 32px rgba(9, 30, 66, 0.28);
   width: 100%;
   max-width: 520px;
+  /* Allow the modal to scroll internally on short viewports */
+  max-height: calc(100vh - 32px);
   margin: 16px;
   display: flex;
   flex-direction: column;
@@ -40,6 +42,8 @@
   justify-content: space-between;
   padding: 20px 24px 16px;
   border-bottom: 1px solid #ebecf0;
+  /* Stays pinned while body scrolls */
+  flex-shrink: 0;
 }
 
 .modal__title {
@@ -65,10 +69,7 @@
   transition: background 0.12s ease, color 0.12s ease;
 }
 
-.modal__close:hover {
-  background: #ebecf0;
-  color: #172b4d;
-}
+.modal__close:hover  { background: #ebecf0; color: #172b4d; }
 
 .modal__close:focus-visible {
   outline: 3px solid #4c9aff;
@@ -81,6 +82,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  overflow-y: auto;
 }
 
 /* ── Form fields ──────────────────────────────────────────── */
@@ -90,7 +92,7 @@
   gap: 6px;
 }
 
-/* Label row: label on the left, char counter on the right */
+/* Label row: label left, char counter right */
 .modal__label-row {
   display: flex;
   align-items: baseline;
@@ -105,13 +107,23 @@
   letter-spacing: 0.5px;
 }
 
+/* "— optional" suffix — smaller, not uppercase, lighter */
+.modal__optional {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: #8993a4;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-left: 2px;
+}
+
 /* Required asterisk */
 .modal__required {
   color: #de350b;
   margin-left: 2px;
 }
 
-/* Character counter */
+/* Character counter (shared by title & description) */
 .modal__char-count {
   font-size: 0.75rem;
   color: #8993a4;
@@ -124,6 +136,7 @@
   font-weight: 700;
 }
 
+/* ── Shared input / textarea / select base ─────────────────── */
 .modal__input,
 .modal__textarea,
 .modal__select {
@@ -148,16 +161,9 @@
   background: #ffffff;
 }
 
-/* Error state for the title input */
-.modal__input--error {
-  border-color: #de350b;
-  background: #fff8f6;
-}
-
-.modal__input--error:focus {
-  border-color: #de350b;
-  box-shadow: 0 0 0 2px rgba(222, 53, 11, 0.2);
-}
+/* Error state */
+.modal__input--error          { border-color: #de350b; background: #fff8f6; }
+.modal__input--error:focus    { border-color: #de350b; box-shadow: 0 0 0 2px rgba(222, 53, 11, 0.2); }
 
 /* Inline error message */
 .modal__error-msg {
@@ -175,24 +181,83 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
+/* Base textarea tweaks */
 .modal__textarea {
-  resize: vertical;
+  resize: none;           /* auto-grow handles sizing; manual resize disabled */
   min-height: 80px;
+  overflow: hidden;       /* hides scrollbar while auto-grow is active */
+  line-height: 1.5;
+}
+
+/* ── Description field wrapper ────────────────────────────── */
+/*
+ * Wraps the textarea + its footer stats/hint inside a bordered
+ * container so the footer appears visually attached to the field.
+ */
+.desc-field {
+  border: 2px solid #dfe1e6;
+  border-radius: 4px;
+  background: #fafbfc;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  overflow: hidden;
+}
+
+/* When field has content, give the border a subtle accent */
+.desc-field--has-content {
+  border-color: #c1c7d0;
+}
+
+/* Textarea inside the wrapper — remove its own border so only
+   the wrapper border is visible */
+.desc-field__textarea {
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 4px 4px 0 0;
+  background: transparent;
+  margin: 0;
+}
+
+/* Focus styles bubble up to the wrapper */
+.desc-field:focus-within {
+  border-color: #4c9aff;
+  box-shadow: 0 0 0 2px rgba(76, 154, 255, 0.25);
+  background: #ffffff;
+}
+
+.desc-field:focus-within .desc-field__textarea {
+  background: transparent;
+}
+
+/* Footer bar below the textarea */
+.desc-field__footer {
+  display: flex;
+  align-items: center;
+  padding: 4px 10px 6px;
+  border-top: 1px solid #ebecf0;
+  min-height: 24px;
+}
+
+/* Placeholder hint shown when the field is empty */
+.desc-field__hint {
+  font-size: 0.72rem;
+  color: #b3bac5;
+  font-style: italic;
+}
+
+/* Live word/char stats shown once the user starts typing */
+.desc-field__stats {
+  font-size: 0.72rem;
+  color: #8993a4;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── Priority select wrapper ──────────────────────────────── */
-/*
- * Positions a coloured dot inside the native <select> trigger area.
- * The wrapper carries --p-color and --p-bg CSS vars set inline from
- * the currently selected PRIORITY_OPTIONS entry.
- */
 .priority-select-wrapper {
   position: relative;
   display: flex;
   align-items: center;
 }
 
-/* Colour dot — sits to the left of the select text via padding offset */
 .priority-select-wrapper__dot {
   position: absolute;
   left: 10px;
@@ -206,26 +271,15 @@
   transition: background 0.15s ease;
 }
 
-/* The select itself gets extra left-padding to clear the dot */
 .priority-select {
   padding-left: 28px;
-  /* Accent the left border with the priority colour */
   border-left: 3px solid var(--p-color, #dfe1e6);
-  transition:
-    border-color 0.15s ease,
-    box-shadow   0.15s ease,
-    background   0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 
-.priority-select:focus {
-  border-left-color: var(--p-color, #4c9aff);
-}
+.priority-select:focus { border-left-color: var(--p-color, #4c9aff); }
 
 /* ── Priority preview pill ────────────────────────────────── */
-/*
- * A small badge below the select that mirrors how TaskCard renders
- * the priority — gives the user an exact preview of the final card badge.
- */
 .priority-preview-pill {
   display: inline-flex;
   align-self: flex-start;
@@ -237,7 +291,6 @@
   border-radius: 3px;
   padding: 2px 7px;
   transition: color 0.15s ease, background 0.15s ease;
-  /* color and background are set inline from PRIORITY_OPTIONS */
 }
 
 /* ── Footer ───────────────────────────────────────────────── */
@@ -247,6 +300,7 @@
   gap: 10px;
   padding: 16px 24px 20px;
   border-top: 1px solid #ebecf0;
+  flex-shrink: 0;
 }
 
 .btn-cancel {
@@ -261,15 +315,8 @@
   transition: background 0.12s ease, border-color 0.12s ease;
 }
 
-.btn-cancel:hover {
-  background: #ebecf0;
-  border-color: #c1c7d0;
-}
-
-.btn-cancel:focus-visible {
-  outline: 3px solid #4c9aff;
-  outline-offset: 2px;
-}
+.btn-cancel:hover         { background: #ebecf0; border-color: #c1c7d0; }
+.btn-cancel:focus-visible { outline: 3px solid #4c9aff; outline-offset: 2px; }
 
 .btn-submit {
   padding: 8px 18px;
@@ -283,17 +330,6 @@
   transition: background 0.12s ease, border-color 0.12s ease;
 }
 
-.btn-submit:hover {
-  background: #0065ff;
-  border-color: #0065ff;
-}
-
-.btn-submit:active {
-  background: #003d99;
-  border-color: #003d99;
-}
-
-.btn-submit:focus-visible {
-  outline: 3px solid #4c9aff;
-  outline-offset: 2px;
-}
+.btn-submit:hover         { background: #0065ff; border-color: #0065ff; }
+.btn-submit:active        { background: #003d99; border-color: #003d99; }
+.btn-submit:focus-visible { outline: 3px solid #4c9aff; outline-offset: 2px; }

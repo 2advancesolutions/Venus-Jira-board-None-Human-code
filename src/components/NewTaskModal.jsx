@@ -1,11 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { COLUMNS } from './TaskBoard'
 import ImageUpload from './ImageUpload'
 import './NewTaskModal.css'
 
 // ── Priority config ────────────────────────────────────────────────────────
-// Lowercase keys match TaskCard's PRIORITY_META so submitted values render
-// the correct coloured badge without any transformation.
 export const PRIORITY_OPTIONS = [
   { value: 'low',      label: 'Low',      color: '#36b37e', bg: 'rgba(54,179,126,0.14)'  },
   { value: 'medium',   label: 'Medium',   color: '#ff991f', bg: 'rgba(255,153,31,0.14)'  },
@@ -15,10 +13,13 @@ export const PRIORITY_OPTIONS = [
 
 const PRIORITY_MAP = Object.fromEntries(PRIORITY_OPTIONS.map((p) => [p.value, p]))
 
-// ── Title validation ───────────────────────────────────────────────────────
+// ── Constants ──────────────────────────────────────────────────────────────
 const TITLE_MAX = 120
 const TITLE_MIN = 3
+const DESC_MAX  = 500
+const DESC_WARN = 50     // show warning colour when chars remaining ≤ this
 
+// ── Validation ─────────────────────────────────────────────────────────────
 function validateTitle(value) {
   const trimmed = value.trim()
   if (trimmed.length === 0)       return 'Task name is required.'
@@ -30,18 +31,22 @@ function validateTitle(value) {
 // ── Component ──────────────────────────────────────────────────────────────
 function NewTaskModal({ onClose, onSubmit }) {
   const firstInputRef = useRef(null)
+  const descRef       = useRef(null)
 
-  // ── Title field state ────────────────────────────────────
+  // ── Title state ──────────────────────────────────────────
   const [title, setTitle]               = useState('')
   const [titleError, setTitleError]     = useState('')
   const [titleTouched, setTitleTouched] = useState(false)
 
-  // ── Priority field state ─────────────────────────────────
+  // ── Description / notes state ────────────────────────────
+  const [description, setDescription] = useState('')
+
+  // ── Priority state ───────────────────────────────────────
   const [priority, setPriority] = useState('medium')
   const activePriority = PRIORITY_MAP[priority]
 
   // ── Image attachments state ──────────────────────────────
-  const [images, setImages] = useState([])   // File[]
+  const [images, setImages] = useState([])
 
   const titleErrorId   = 'task-title-error'
   const titleIsInvalid = titleTouched && titleError !== ''
@@ -61,6 +66,16 @@ function NewTaskModal({ onClose, onSubmit }) {
     if (e.target === e.currentTarget) onClose()
   }
 
+  // ── Auto-grow textarea ───────────────────────────────────
+  // Resets height to 'auto' first so it can shrink, then sets it to
+  // scrollHeight so it expands to exactly fit content — no scrollbar.
+  const growTextarea = useCallback(() => {
+    const el = descRef.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight}px`
+  }, [])
+
   // ── Title handlers ───────────────────────────────────────
   const handleTitleChange = (e) => {
     const val = e.target.value
@@ -74,6 +89,14 @@ function NewTaskModal({ onClose, onSubmit }) {
     setTitleError(validateTitle(title))
   }
 
+  // ── Description handlers ─────────────────────────────────
+  const handleDescChange = (e) => {
+    const val = e.target.value
+    if (val.length > DESC_MAX) return
+    setDescription(val)
+    growTextarea()
+  }
+
   // ── Submit ───────────────────────────────────────────────
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -85,16 +108,21 @@ function NewTaskModal({ onClose, onSubmit }) {
     const data = new FormData(e.target)
     onSubmit({
       title:       title.trim(),
-      description: data.get('description').trim(),
-      priority,                          // already lowercase
+      description: description.trim(),
+      priority,
       column:      data.get('column'),
       assignee:    data.get('assignee').trim(),
-      images,                            // File[] — only valid images
+      images,
     })
   }
 
-  const charsLeft      = TITLE_MAX - title.length
-  const charsNearLimit = charsLeft <= 20
+  // ── Derived display values ───────────────────────────────
+  const titleCharsLeft      = TITLE_MAX - title.length
+  const titleCharsNearLimit = titleCharsLeft <= 20
+
+  const descCharsLeft      = DESC_MAX - description.length
+  const descCharsNearLimit = descCharsLeft <= DESC_WARN
+  const descIsEmpty        = description.trim().length === 0
 
   return (
     <div
@@ -118,18 +146,18 @@ function NewTaskModal({ onClose, onSubmit }) {
         <form onSubmit={handleSubmit} noValidate>
           <div className="modal__body">
 
-            {/* Task Name */}
+            {/* ── Task Name ──────────────────────────────────── */}
             <div className="modal__field">
               <div className="modal__label-row">
                 <label className="modal__label" htmlFor="task-title">
                   Task Name <span className="modal__required" aria-hidden="true">*</span>
                 </label>
                 <span
-                  className={`modal__char-count ${charsNearLimit ? 'modal__char-count--warn' : ''}`}
+                  className={`modal__char-count ${titleCharsNearLimit ? 'modal__char-count--warn' : ''}`}
                   aria-live="polite"
-                  aria-label={`${charsLeft} characters remaining`}
+                  aria-label={`${titleCharsLeft} characters remaining`}
                 >
-                  {charsLeft}
+                  {titleCharsLeft}
                 </span>
               </div>
               <input
@@ -154,30 +182,59 @@ function NewTaskModal({ onClose, onSubmit }) {
               )}
             </div>
 
-            {/* Description */}
+            {/* ── Description / Notes ────────────────────────── */}
             <div className="modal__field">
-              <label className="modal__label" htmlFor="task-description">
-                Description
-              </label>
-              <textarea
-                id="task-description"
-                className="modal__textarea"
-                name="description"
-                placeholder="Add more detail…"
-                maxLength={500}
-              />
+              <div className="modal__label-row">
+                <label className="modal__label" htmlFor="task-description">
+                  Description
+                  <span className="modal__optional"> — optional</span>
+                </label>
+                <span
+                  className={`modal__char-count ${descCharsNearLimit ? 'modal__char-count--warn' : ''}`}
+                  aria-live="polite"
+                  aria-label={`${descCharsLeft} characters remaining`}
+                >
+                  {descCharsLeft}
+                </span>
+              </div>
+
+              <div className={`desc-field ${descIsEmpty ? '' : 'desc-field--has-content'}`}>
+                <textarea
+                  ref={descRef}
+                  id="task-description"
+                  className="modal__textarea desc-field__textarea"
+                  name="description"
+                  value={description}
+                  onChange={handleDescChange}
+                  placeholder="Add notes, context, or acceptance criteria…"
+                  aria-describedby="desc-hint"
+                  rows={3}
+                />
+
+                {/* Live word/char stats below the textarea */}
+                <div className="desc-field__footer" id="desc-hint" aria-live="polite">
+                  {descIsEmpty ? (
+                    <span className="desc-field__hint">
+                      Supports plain text · Max {DESC_MAX} characters
+                    </span>
+                  ) : (
+                    <span className="desc-field__stats">
+                      {description.trim().split(/\s+/).filter(Boolean).length} word
+                      {description.trim().split(/\s+/).filter(Boolean).length !== 1 ? 's' : ''}
+                      &nbsp;·&nbsp;
+                      {description.length} char
+                      {description.length !== 1 ? 's' : ''}
+                    </span>
+                  )}
+                </div>
+              </div>
             </div>
 
-            {/* Priority + Status (side by side) */}
+            {/* ── Priority + Status ──────────────────────────── */}
             <div style={{ display: 'flex', gap: '16px' }}>
 
-              {/* ── Priority dropdown ────────────────────────── */}
               <div className="modal__field" style={{ flex: 1 }}>
-                <label className="modal__label" htmlFor="task-priority">
-                  Priority
-                </label>
-
-                {/* Wrapper positions the colour swatch inside the select */}
+                <label className="modal__label" htmlFor="task-priority">Priority</label>
                 <div
                   className="priority-select-wrapper"
                   style={{ '--p-color': activePriority.color, '--p-bg': activePriority.bg }}
@@ -191,30 +248,20 @@ function NewTaskModal({ onClose, onSubmit }) {
                     onChange={(e) => setPriority(e.target.value)}
                   >
                     {PRIORITY_OPTIONS.map((p) => (
-                      <option key={p.value} value={p.value}>
-                        {p.label}
-                      </option>
+                      <option key={p.value} value={p.value}>{p.label}</option>
                     ))}
                   </select>
                 </div>
-
-                {/* Colour-coded pill preview below the select */}
                 <span
                   className="priority-preview-pill"
-                  style={{
-                    color:      activePriority.color,
-                    background: activePriority.bg,
-                  }}
+                  style={{ color: activePriority.color, background: activePriority.bg }}
                 >
                   {activePriority.label}
                 </span>
               </div>
 
-              {/* Status */}
               <div className="modal__field" style={{ flex: 1 }}>
-                <label className="modal__label" htmlFor="task-column">
-                  Status
-                </label>
+                <label className="modal__label" htmlFor="task-column">Status</label>
                 <select
                   id="task-column"
                   className="modal__select"
@@ -228,11 +275,9 @@ function NewTaskModal({ onClose, onSubmit }) {
               </div>
             </div>
 
-            {/* Assignee */}
+            {/* ── Assignee ───────────────────────────────────── */}
             <div className="modal__field">
-              <label className="modal__label" htmlFor="task-assignee">
-                Assignee
-              </label>
+              <label className="modal__label" htmlFor="task-assignee">Assignee</label>
               <input
                 id="task-assignee"
                 className="modal__input"
@@ -243,11 +288,9 @@ function NewTaskModal({ onClose, onSubmit }) {
               />
             </div>
 
-            {/* ── Image Attachments ─────────────────────────── */}
+            {/* ── Attachments ────────────────────────────────── */}
             <div className="modal__field">
-              <label className="modal__label">
-                Attachments
-              </label>
+              <label className="modal__label">Attachments</label>
               <ImageUpload onChange={setImages} />
             </div>
 
