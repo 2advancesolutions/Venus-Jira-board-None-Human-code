@@ -23,24 +23,36 @@ const COLUMNS = [
  */
 function TaskBoard({ tasks = [] }) {
   return (
-    <div className="board">
+    <section className="board" aria-label="Task board">
       {COLUMNS.map((col) => {
         const columnTasks = tasks.filter((t) => t.column === col.id)
         return (
-          <div key={col.id} className={`column column--${col.id}`}>
-            <div className="column__header">
+          <section
+            key={col.id}
+            className={`column column--${col.id}`}
+            aria-label={`${col.label} column`}
+          >
+            <header className="column__header">
               <h2 className="column__title">{col.label}</h2>
-              <span className="column__count">{columnTasks.length}</span>
-            </div>
-            <div className="column__cards">
+              <span
+                className="column__count"
+                aria-label={`${columnTasks.length} task${columnTasks.length !== 1 ? 's' : ''}`}
+              >
+                {columnTasks.length}
+              </span>
+            </header>
+
+            <ul className="column__cards" role="list" aria-label={`${col.label} tasks`}>
               {columnTasks.map((task) => (
-                <TaskCard key={task.id} task={task} />
+                <li key={task.id} className="column__card-item">
+                  <TaskCard task={task} />
+                </li>
               ))}
-            </div>
-          </div>
+            </ul>
+          </section>
         )
       })}
-    </div>
+    </section>
   )
 }
 

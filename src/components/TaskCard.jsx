@@ -44,14 +44,14 @@ function TaskCard({ task }) {
   const pMeta = PRIORITY_META[priority] ?? PRIORITY_META.low
 
   return (
-    <div className="task-card" style={{ '--priority-color': pMeta.color }}>
+    <article className="task-card" style={{ '--priority-color': pMeta.color }}>
       {/* Priority badge */}
-      <span className="task-card__priority">
+      <span className="task-card__priority" aria-label={`Priority: ${pMeta.label}`}>
         {pMeta.label}
       </span>
 
-      {/* Title */}
-      <p className="task-card__title">{title}</p>
+      {/* Title — h3 because it lives inside h2 column headers */}
+      <h3 className="task-card__title">{title}</h3>
 
       {/* Description — optional, clamped to 2 lines */}
       {description && (
@@ -60,18 +60,19 @@ function TaskCard({ task }) {
 
       {/* Footer: assignee avatar + name */}
       {assignee && (
-        <div className="task-card__footer">
+        <footer className="task-card__footer">
           <span
             className="task-card__avatar"
             title={assignee}
+            aria-hidden="true"
             style={{ '--avatar-bg': avatarColor(assignee) }}
           >
             {initials(assignee)}
           </span>
           <span className="task-card__assignee">{assignee}</span>
-        </div>
+        </footer>
       )}
-    </div>
+    </article>
   )
 }
 
