@@ -90,12 +90,38 @@
   gap: 6px;
 }
 
+/* Label row: label on the left, char counter on the right */
+.modal__label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
 .modal__label {
   font-size: 0.8rem;
   font-weight: 700;
   color: #5e6c84;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+}
+
+/* Required asterisk */
+.modal__required {
+  color: #de350b;
+  margin-left: 2px;
+}
+
+/* Character counter */
+.modal__char-count {
+  font-size: 0.75rem;
+  color: #8993a4;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.15s ease;
+}
+
+.modal__char-count--warn {
+  color: #de350b;
+  font-weight: 700;
 }
 
 .modal__input,
@@ -120,6 +146,33 @@
   border-color: #4c9aff;
   box-shadow: 0 0 0 2px rgba(76, 154, 255, 0.25);
   background: #ffffff;
+}
+
+/* Error state for the title input */
+.modal__input--error {
+  border-color: #de350b;
+  background: #fff8f6;
+}
+
+.modal__input--error:focus {
+  border-color: #de350b;
+  box-shadow: 0 0 0 2px rgba(222, 53, 11, 0.2);
+}
+
+/* Inline error message */
+.modal__error-msg {
+  font-size: 0.8rem;
+  color: #de350b;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  animation: error-in 0.15s ease;
+}
+
+@keyframes error-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .modal__textarea {
