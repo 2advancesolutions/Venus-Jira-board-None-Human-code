@@ -13,6 +13,9 @@ export const PRIORITY_OPTIONS = [
 
 const PRIORITY_MAP = Object.fromEntries(PRIORITY_OPTIONS.map((p) => [p.value, p]))
 
+// ── Default column ─────────────────────────────────────────────────────────
+const DEFAULT_COLUMN = 'todo'
+
 // ── Constants ──────────────────────────────────────────────────────────────
 const TITLE_MAX = 120
 const TITLE_MIN = 3
@@ -45,6 +48,12 @@ function NewTaskModal({ onClose, onSubmit }) {
   const [priority, setPriority] = useState('medium')
   const activePriority = PRIORITY_MAP[priority]
 
+  // ── Column / status state — defaults to "To Do" ──────────
+  const [column, setColumn] = useState(DEFAULT_COLUMN)
+
+  // ── Assignee state ───────────────────────────────────────
+  const [assignee, setAssignee] = useState('')
+
   // ── Image attachments state ──────────────────────────────
   const [images, setImages] = useState([])
 
@@ -67,8 +76,6 @@ function NewTaskModal({ onClose, onSubmit }) {
   }
 
   // ── Auto-grow textarea ───────────────────────────────────
-  // Resets height to 'auto' first so it can shrink, then sets it to
-  // scrollHeight so it expands to exactly fit content — no scrollbar.
   const growTextarea = useCallback(() => {
     const el = descRef.current
     if (!el) return
@@ -97,7 +104,7 @@ function NewTaskModal({ onClose, onSubmit }) {
     growTextarea()
   }
 
-  // ── Submit ───────────────────────────────────────────────
+  // ── Submit — all values from controlled state ─────────────
   const handleSubmit = (e) => {
     e.preventDefault()
     setTitleTouched(true)
@@ -105,13 +112,12 @@ function NewTaskModal({ onClose, onSubmit }) {
     setTitleError(err)
     if (err) { firstInputRef.current?.focus(); return }
 
-    const data = new FormData(e.target)
     onSubmit({
       title:       title.trim(),
       description: description.trim(),
       priority,
-      column:      data.get('column'),
-      assignee:    data.get('assignee').trim(),
+      column,           // controlled state — guaranteed to be a valid column id
+      assignee:    assignee.trim(),
       images,
     })
   }
@@ -165,7 +171,6 @@ function NewTaskModal({ onClose, onSubmit }) {
                 id="task-title"
                 className={`modal__input ${titleIsInvalid ? 'modal__input--error' : ''}`}
                 type="text"
-                name="title"
                 value={title}
                 onChange={handleTitleChange}
                 onBlur={handleTitleBlur}
@@ -203,7 +208,6 @@ function NewTaskModal({ onClose, onSubmit }) {
                   ref={descRef}
                   id="task-description"
                   className="modal__textarea desc-field__textarea"
-                  name="description"
                   value={description}
                   onChange={handleDescChange}
                   placeholder="Add notes, context, or acceptance criteria…"
@@ -243,7 +247,6 @@ function NewTaskModal({ onClose, onSubmit }) {
                   <select
                     id="task-priority"
                     className="modal__select priority-select"
-                    name="priority"
                     value={priority}
                     onChange={(e) => setPriority(e.target.value)}
                   >
@@ -260,13 +263,14 @@ function NewTaskModal({ onClose, onSubmit }) {
                 </span>
               </div>
 
+              {/* Status select — controlled, defaults to "To Do" */}
               <div className="modal__field" style={{ flex: 1 }}>
                 <label className="modal__label" htmlFor="task-column">Status</label>
                 <select
                   id="task-column"
                   className="modal__select"
-                  name="column"
-                  defaultValue="todo"
+                  value={column}
+                  onChange={(e) => setColumn(e.target.value)}
                 >
                   {COLUMNS.map((col) => (
                     <option key={col.id} value={col.id}>{col.label}</option>
@@ -282,7 +286,8 @@ function NewTaskModal({ onClose, onSubmit }) {
                 id="task-assignee"
                 className="modal__input"
                 type="text"
-                name="assignee"
+                value={assignee}
+                onChange={(e) => setAssignee(e.target.value)}
                 placeholder="Name or email"
                 maxLength={60}
               />
