@@ -1,127 +1,203 @@
-/* ── App shell ────────────────────────────────────────────── */
+/* ─────────────────────────────────────────────────────────── */
+/* App Shell Layout & Board Components                        */
+/* Following shadcn/ui patterns for modern, consistent UI     */
+/* ─────────────────────────────────────────────────────────── */
+
+/* ── App Shell ────────────────────────────────────────────── */
 .app {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #f0f2f5;
+  background: var(--color-bg-app);
 }
 
 .app__header {
-  padding: 14px 24px;
-  background: #0052cc;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  padding: var(--space-3) var(--space-6);
+  background: var(--color-primary);
+  box-shadow: var(--shadow-sm);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  border-bottom: 1px solid hsl(221.2, 83.2%, 43.3%);
 }
 
 .app__title {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #ffffff;
-  letter-spacing: 0.5px;
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+  color: var(--color-primary-foreground);
+  letter-spacing: -0.025em;
+  line-height: var(--leading-tight);
 }
 
-/* ── New Task button ──────────────────────────────────────── */
+/* ── New Task Button (shadcn/ui style) ────────────────────── */
 .btn-new-task {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 8px 16px;
-  background: #ffffff;
-  color: #0052cc;
-  font-size: 0.875rem;
-  font-weight: 700;
-  border: none;
-  border-radius: 4px;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  height: 2.5rem;
+  background: var(--color-bg-surface);
+  color: var(--color-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
   cursor: pointer;
-  letter-spacing: 0.3px;
-  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  letter-spacing: -0.01em;
+  transition: background var(--transition-fast),
+              color var(--transition-fast),
+              box-shadow var(--transition-fast),
+              transform var(--transition-fast);
   white-space: nowrap;
 }
 
 .btn-new-task:hover {
-  background: #e6efff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  background: var(--color-bg-subtle);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
 }
 
 .btn-new-task:active {
-  background: #cce0ff;
+  background: var(--color-bg-muted);
   box-shadow: none;
+  transform: translateY(0);
 }
 
 .btn-new-task:focus-visible {
-  outline: 3px solid #4c9aff;
+  outline: 2px solid var(--color-bg-surface);
   outline-offset: 2px;
 }
 
 .app__main {
   flex: 1;
-  padding: 24px;
+  padding: var(--space-6);
   overflow-x: auto;
 }
 
-/* ── Board layout ─────────────────────────────────────────── */
+/* ── Board Layout ─────────────────────────────────────────── */
 .board {
   display: flex;
-  gap: 16px;
+  gap: var(--space-4);
   align-items: flex-start;
   min-width: max-content;
 }
 
-/* ── Column ───────────────────────────────────────────────── */
+/* ── Column (shadcn/ui Card style) ────────────────────────── */
 .column {
-  width: 240px;
-  min-width: 240px;
-  background: #ebecf0;
-  border-radius: 8px;
+  width: 280px;
+  min-width: 280px;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
   max-height: calc(100vh - 120px);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition-fast);
+}
+
+.column:hover {
+  box-shadow: var(--shadow-md);
 }
 
 .column__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 14px 10px;
-  border-bottom: 2px solid rgba(0, 0, 0, 0.08);
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  border-bottom: 2px solid var(--color-border);
 }
 
 .column__title {
   margin: 0;
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
   text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: #5e6c84;
+  letter-spacing: 0.05em;
+  color: var(--color-text-secondary);
 }
 
 .column__count {
-  background: #dfe1e6;
-  color: #5e6c84;
-  font-size: 0.75rem;
-  font-weight: 700;
-  border-radius: 10px;
-  padding: 1px 8px;
-  min-width: 22px;
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  border-radius: var(--radius-full);
+  padding: var(--space-1) var(--space-2);
+  min-width: 24px;
   text-align: center;
+  line-height: 1;
+  border: 1px solid var(--color-border);
 }
 
 .column__cards {
   flex: 1;
-  padding: 10px;
+  padding: var(--space-3);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-3);
 }
 
-/* ── Column accent colours ────────────────────────────────── */
-.column--backlog     .column__header { border-color: #97a0af; }
-.column--todo        .column__header { border-color: #0052cc; }
-.column--in-progress .column__header { border-color: #ff991f; }
-.column--review      .column__header { border-color: #6554c0; }
-.column--blocked     .column__header { border-color: #de350b; }
-.column--done        .column__header { border-color: #00875a; }
+/* ── Column Accent Colors (Status-based) ──────────────────── */
+.column--backlog .column__header {
+  border-color: hsl(215.4, 16.3%, 46.9%);
+}
+
+.column--todo .column__header {
+  border-color: var(--color-primary);
+}
+
+.column--in-progress .column__header {
+  border-color: var(--color-warning);
+}
+
+.column--review .column__header {
+  border-color: hsl(262.1, 83.3%, 57.8%);
+}
+
+.column--blocked .column__header {
+  border-color: var(--color-danger);
+}
+
+.column--done .column__header {
+  border-color: var(--color-success);
+}
+
+/* ── Optional: Subtle background tints ────────────────────── */
+.column--backlog {
+  background: linear-gradient(to bottom, hsl(215, 16%, 98%), var(--color-bg-surface));
+}
+
+.column--todo {
+  background: linear-gradient(to bottom, hsl(221, 83%, 98%), var(--color-bg-surface));
+}
+
+.column--in-progress {
+  background: linear-gradient(to bottom, hsl(32, 95%, 98%), var(--color-bg-surface));
+}
+
+.column--review {
+  background: linear-gradient(to bottom, hsl(262, 83%, 98%), var(--color-bg-surface));
+}
+
+.column--blocked {
+  background: linear-gradient(to bottom, hsl(0, 84%, 98%), var(--color-bg-surface));
+}
+
+.column--done {
+  background: linear-gradient(to bottom, hsl(142, 76%, 98%), var(--color-bg-surface));
+}
+
+/* ── Empty State for Columns ──────────────────────────────── */
+.column__cards:empty::after {
+  content: 'No tasks';
+  display: block;
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+  font-style: italic;
+}
