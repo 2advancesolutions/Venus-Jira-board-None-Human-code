@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { COLUMNS } from './TaskBoard'
+import ImageUpload from './ImageUpload'
 import './NewTaskModal.css'
 
 // ── Priority config ────────────────────────────────────────────────────────
@@ -38,6 +39,9 @@ function NewTaskModal({ onClose, onSubmit }) {
   // ── Priority field state ─────────────────────────────────
   const [priority, setPriority] = useState('medium')
   const activePriority = PRIORITY_MAP[priority]
+
+  // ── Image attachments state ──────────────────────────────
+  const [images, setImages] = useState([])   // File[]
 
   const titleErrorId   = 'task-title-error'
   const titleIsInvalid = titleTouched && titleError !== ''
@@ -85,6 +89,7 @@ function NewTaskModal({ onClose, onSubmit }) {
       priority,                          // already lowercase
       column:      data.get('column'),
       assignee:    data.get('assignee').trim(),
+      images,                            // File[] — only valid images
     })
   }
 
@@ -236,6 +241,14 @@ function NewTaskModal({ onClose, onSubmit }) {
                 placeholder="Name or email"
                 maxLength={60}
               />
+            </div>
+
+            {/* ── Image Attachments ─────────────────────────── */}
+            <div className="modal__field">
+              <label className="modal__label">
+                Attachments
+              </label>
+              <ImageUpload onChange={setImages} />
             </div>
 
           </div>
