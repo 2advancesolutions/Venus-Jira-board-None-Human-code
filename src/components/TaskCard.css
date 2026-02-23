@@ -1,0 +1,91 @@
+/* ── Task Card ────────────────────────────────────────────── */
+.task-card {
+  background: #ffffff;
+  border-radius: 6px;
+  padding: 12px 14px;
+  box-shadow: 0 1px 3px rgba(9, 30, 66, 0.15);
+  cursor: grab;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+  border-left: 3px solid var(--priority-color, #dfe1e6);
+}
+
+.task-card:hover {
+  box-shadow: 0 4px 10px rgba(9, 30, 66, 0.22);
+  transform: translateY(-1px);
+}
+
+.task-card:active {
+  cursor: grabbing;
+}
+
+/* ── Priority badge ───────────────────────────────────────── */
+.task-card__priority {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--priority-color, #5e6c84);
+  background: color-mix(in srgb, var(--priority-color, #5e6c84) 12%, transparent);
+  border-radius: 3px;
+  padding: 2px 7px;
+}
+
+/* ── Title ────────────────────────────────────────────────── */
+.task-card__title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #172b4d;
+  line-height: 1.4;
+}
+
+/* ── Description ──────────────────────────────────────────── */
+.task-card__description {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #5e6c84;
+  line-height: 1.5;
+  /* clamp to 2 lines */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── Footer ───────────────────────────────────────────────── */
+.task-card__footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+/* ── Avatar ───────────────────────────────────────────────── */
+.task-card__avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--avatar-bg, #0052cc);
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.task-card__assignee {
+  font-size: 0.75rem;
+  color: #5e6c84;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
