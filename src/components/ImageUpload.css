@@ -289,3 +289,87 @@
     animation: none;
   }
 }
+
+/* ─────────────────────────────────────────────────────────── */
+/* Responsive Design — Mobile First                           */
+/* ─────────────────────────────────────────────────────────── */
+
+/* ── Mobile (< 640px) ─────────────────────────────────────── */
+@media (max-width: 639px) {
+  .img-upload__zone {
+    padding: var(--space-4) var(--space-3);
+    gap: var(--space-1-5);
+  }
+
+  .img-upload__icon {
+    font-size: 2rem;
+  }
+
+  .img-upload__prompt {
+    font-size: var(--text-xs);
+  }
+
+  .img-upload__hint {
+    font-size: 0.625rem;
+  }
+
+  .img-upload__grid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  .img-upload__thumb-info {
+    padding: var(--space-1-5);
+  }
+
+  .img-upload__thumb-name {
+    font-size: 0.625rem;
+  }
+
+  .img-upload__thumb-size {
+    font-size: 0.5rem;
+  }
+
+  .img-upload__thumb-remove {
+    width: 32px;
+    height: 32px;
+    font-size: var(--text-base);
+    opacity: 1;
+  }
+
+  .img-upload__counter {
+    font-size: 0.625rem;
+  }
+}
+
+/* ── Tablet (640px - 1023px) ──────────────────────────────── */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .img-upload__zone {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .img-upload__grid {
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  }
+}
+
+/* ── Desktop (>= 1024px) ──────────────────────────────────── */
+@media (min-width: 1024px) {
+  .img-upload__grid {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  }
+}
+
+/* ── Touch Device Support ─────────────────────────────────── */
+@media (hover: none) and (pointer: coarse) {
+  .img-upload__zone {
+    min-height: 100px;
+  }
+
+  .img-upload__thumb-remove {
+    opacity: 1;
+    width: 36px;
+    height: 36px;
+  }
+}

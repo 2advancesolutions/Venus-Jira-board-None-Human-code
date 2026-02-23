@@ -181,3 +181,89 @@
     transition: none;
   }
 }
+
+/* ─────────────────────────────────────────────────────────── */
+/* Responsive Design — Mobile First                           */
+/* ─────────────────────────────────────────────────────────── */
+
+/* ── Mobile (< 640px) ─────────────────────────────────────── */
+@media (max-width: 639px) {
+  .task-card {
+    padding: var(--space-3);
+    gap: var(--space-2);
+  }
+
+  .task-card__priority {
+    font-size: 0.625rem;
+    padding: var(--space-1) var(--space-1-5);
+  }
+
+  .task-card__title {
+    font-size: var(--text-xs);
+  }
+
+  .task-card__description {
+    font-size: var(--text-xs);
+    -webkit-line-clamp: 3;
+  }
+
+  .task-card__footer {
+    gap: var(--space-1-5);
+    padding-top: var(--space-1-5);
+  }
+
+  .task-card__avatar {
+    width: 24px;
+    height: 24px;
+    font-size: 0.625rem;
+    border-width: 1px;
+  }
+
+  .task-card__assignee {
+    font-size: 0.625rem;
+  }
+}
+
+/* ── Tablet (640px - 1023px) ──────────────────────────────── */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .task-card {
+    padding: var(--space-3-5);
+  }
+
+  .task-card__title {
+    font-size: var(--text-sm);
+  }
+
+  .task-card__avatar {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+/* ── Desktop (>= 1024px) ──────────────────────────────────── */
+@media (min-width: 1024px) {
+  .task-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .task-card__avatar {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* ── Touch Device Support ─────────────────────────────────── */
+@media (hover: none) and (pointer: coarse) {
+  .task-card {
+    min-height: 44px;
+  }
+
+  .task-card:hover {
+    transform: none;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .task-card:active {
+    transform: scale(0.98);
+  }
+}

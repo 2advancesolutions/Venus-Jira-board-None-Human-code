@@ -12,18 +12,20 @@
 }
 
 .app__header {
-  padding: var(--space-3) var(--space-6);
+  padding: var(--space-3) var(--space-4);
   background: var(--color-primary);
   box-shadow: var(--shadow-sm);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-3);
   border-bottom: 1px solid hsl(221.2, 83.2%, 43.3%);
+  flex-wrap: wrap;
 }
 
 .app__title {
   margin: 0;
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: var(--font-bold);
   color: var(--color-primary-foreground);
   letter-spacing: -0.025em;
@@ -36,8 +38,8 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  height: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  height: 2.25rem;
   background: var(--color-bg-surface);
   color: var(--color-primary);
   font-size: var(--text-sm);
@@ -72,14 +74,15 @@
 
 .app__main {
   flex: 1;
-  padding: var(--space-6);
+  padding: var(--space-4);
   overflow-x: auto;
+  overflow-y: auto;
 }
 
 /* ── Board Layout ─────────────────────────────────────────── */
 .board {
   display: flex;
-  gap: var(--space-4);
+  gap: var(--space-3);
   align-items: flex-start;
   min-width: max-content;
 }
@@ -93,7 +96,7 @@
   border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 120px);
+  max-height: calc(100vh - 100px);
   box-shadow: var(--shadow-sm);
   transition: box-shadow var(--transition-fast);
 }
@@ -200,4 +203,120 @@
   color: var(--color-text-tertiary);
   font-size: var(--text-sm);
   font-style: italic;
+}
+
+/* ─────────────────────────────────────────────────────────── */
+/* Responsive Design — Mobile First                           */
+/* ─────────────────────────────────────────────────────────── */
+
+/* ── Mobile (< 640px) ─────────────────────────────────────── */
+@media (max-width: 639px) {
+  .app__header {
+    padding: var(--space-3);
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+  }
+
+  .app__title {
+    font-size: var(--text-base);
+    text-align: center;
+  }
+
+  .btn-new-task {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .app__main {
+    padding: var(--space-3);
+  }
+
+  .board {
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 100%;
+  }
+
+  .column {
+    width: 100%;
+    min-width: 100%;
+    max-height: 400px;
+  }
+
+  .column__header {
+    padding: var(--space-3);
+  }
+
+  .column__title {
+    font-size: var(--text-xs);
+  }
+
+  .column__cards {
+    padding: var(--space-2);
+    gap: var(--space-2);
+  }
+}
+
+/* ── Tablet (640px - 1023px) ──────────────────────────────── */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .app__header {
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .app__title {
+    font-size: var(--text-lg);
+  }
+
+  .app__main {
+    padding: var(--space-5);
+  }
+
+  .board {
+    gap: var(--space-3);
+  }
+
+  .column {
+    width: 260px;
+    min-width: 260px;
+    max-height: calc(100vh - 110px);
+  }
+}
+
+/* ── Desktop (>= 1024px) ──────────────────────────────────── */
+@media (min-width: 1024px) {
+  .app__header {
+    padding: var(--space-4) var(--space-6);
+  }
+
+  .app__title {
+    font-size: var(--text-xl);
+  }
+
+  .btn-new-task {
+    padding: var(--space-2) var(--space-4);
+    height: 2.5rem;
+  }
+
+  .app__main {
+    padding: var(--space-6);
+  }
+
+  .board {
+    gap: var(--space-4);
+  }
+
+  .column {
+    width: 300px;
+    min-width: 300px;
+    max-height: calc(100vh - 120px);
+  }
+}
+
+/* ── Large Desktop (>= 1440px) ────────────────────────────── */
+@media (min-width: 1440px) {
+  .column {
+    width: 320px;
+    min-width: 320px;
+  }
 }
