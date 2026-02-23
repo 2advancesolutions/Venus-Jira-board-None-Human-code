@@ -180,6 +180,66 @@
   min-height: 80px;
 }
 
+/* ── Priority select wrapper ──────────────────────────────── */
+/*
+ * Positions a coloured dot inside the native <select> trigger area.
+ * The wrapper carries --p-color and --p-bg CSS vars set inline from
+ * the currently selected PRIORITY_OPTIONS entry.
+ */
+.priority-select-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Colour dot — sits to the left of the select text via padding offset */
+.priority-select-wrapper__dot {
+  position: absolute;
+  left: 10px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--p-color, #8993a4);
+  pointer-events: none;
+  z-index: 1;
+  flex-shrink: 0;
+  transition: background 0.15s ease;
+}
+
+/* The select itself gets extra left-padding to clear the dot */
+.priority-select {
+  padding-left: 28px;
+  /* Accent the left border with the priority colour */
+  border-left: 3px solid var(--p-color, #dfe1e6);
+  transition:
+    border-color 0.15s ease,
+    box-shadow   0.15s ease,
+    background   0.15s ease;
+}
+
+.priority-select:focus {
+  border-left-color: var(--p-color, #4c9aff);
+}
+
+/* ── Priority preview pill ────────────────────────────────── */
+/*
+ * A small badge below the select that mirrors how TaskCard renders
+ * the priority — gives the user an exact preview of the final card badge.
+ */
+.priority-preview-pill {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-radius: 3px;
+  padding: 2px 7px;
+  transition: color 0.15s ease, background 0.15s ease;
+  /* color and background are set inline from PRIORITY_OPTIONS */
+}
+
 /* ── Footer ───────────────────────────────────────────────── */
 .modal__footer {
   display: flex;

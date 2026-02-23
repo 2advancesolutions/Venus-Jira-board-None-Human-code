@@ -2,8 +2,19 @@ import { useEffect, useRef, useState } from 'react'
 import { COLUMNS } from './TaskBoard'
 import './NewTaskModal.css'
 
-const PRIORITIES = ['Low', 'Medium', 'High', 'Critical']
+// ── Priority config ────────────────────────────────────────────────────────
+// Lowercase keys match TaskCard's PRIORITY_META so submitted values render
+// the correct coloured badge without any transformation.
+export const PRIORITY_OPTIONS = [
+  { value: 'low',      label: 'Low',      color: '#36b37e', bg: 'rgba(54,179,126,0.14)'  },
+  { value: 'medium',   label: 'Medium',   color: '#ff991f', bg: 'rgba(255,153,31,0.14)'  },
+  { value: 'high',     label: 'High',     color: '#ff5630', bg: 'rgba(255,86,48,0.14)'   },
+  { value: 'critical', label: 'Critical', color: '#de350b', bg: 'rgba(222,53,11,0.14)'   },
+]
 
+const PRIORITY_MAP = Object.fromEntries(PRIORITY_OPTIONS.map((p) => [p.value, p]))
+
+// ── Title validation ───────────────────────────────────────────────────────
 const TITLE_MAX = 120
 const TITLE_MIN = 3
 
@@ -15,40 +26,40 @@ function validateTitle(value) {
   return ''
 }
 
+// ── Component ──────────────────────────────────────────────────────────────
 function NewTaskModal({ onClose, onSubmit }) {
   const firstInputRef = useRef(null)
 
-  // ── Title field state ──────────────────────────────────────
-  const [title, setTitle]           = useState('')
-  const [titleError, setTitleError] = useState('')
+  // ── Title field state ────────────────────────────────────
+  const [title, setTitle]               = useState('')
+  const [titleError, setTitleError]     = useState('')
   const [titleTouched, setTitleTouched] = useState(false)
 
-  const titleErrorId = 'task-title-error'
+  // ── Priority field state ─────────────────────────────────
+  const [priority, setPriority] = useState('medium')
+  const activePriority = PRIORITY_MAP[priority]
+
+  const titleErrorId   = 'task-title-error'
   const titleIsInvalid = titleTouched && titleError !== ''
 
-  // Auto-focus the title field when the modal opens
-  useEffect(() => {
-    firstInputRef.current?.focus()
-  }, [])
+  // Auto-focus title on open
+  useEffect(() => { firstInputRef.current?.focus() }, [])
 
-  // Close on Escape key
+  // Close on Escape
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose()
-    }
+    const handleKeyDown = (e) => { if (e.key === 'Escape') onClose() }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [onClose])
 
-  // Close when clicking the backdrop (not the panel itself)
+  // Close on backdrop click
   const handleBackdropClick = (e) => {
     if (e.target === e.currentTarget) onClose()
   }
 
-  // ── Title handlers ─────────────────────────────────────────
+  // ── Title handlers ───────────────────────────────────────
   const handleTitleChange = (e) => {
     const val = e.target.value
-    // Enforce hard character cap in onChange so the counter never exceeds max
     if (val.length > TITLE_MAX) return
     setTitle(val)
     if (titleTouched) setTitleError(validateTitle(val))
@@ -59,30 +70,25 @@ function NewTaskModal({ onClose, onSubmit }) {
     setTitleError(validateTitle(title))
   }
 
-  // ── Form submit ────────────────────────────────────────────
+  // ── Submit ───────────────────────────────────────────────
   const handleSubmit = (e) => {
     e.preventDefault()
-
-    // Mark title as touched and validate before allowing submit
     setTitleTouched(true)
     const err = validateTitle(title)
     setTitleError(err)
-    if (err) {
-      firstInputRef.current?.focus()
-      return
-    }
+    if (err) { firstInputRef.current?.focus(); return }
 
     const data = new FormData(e.target)
     onSubmit({
       title:       title.trim(),
       description: data.get('description').trim(),
-      priority:    data.get('priority'),
+      priority,                          // already lowercase
       column:      data.get('column'),
       assignee:    data.get('assignee').trim(),
     })
   }
 
-  const charsLeft     = TITLE_MAX - title.length
+  const charsLeft      = TITLE_MAX - title.length
   const charsNearLimit = charsLeft <= 20
 
   return (
@@ -94,23 +100,20 @@ function NewTaskModal({ onClose, onSubmit }) {
       onClick={handleBackdropClick}
     >
       <div className="modal">
-        {/* Header */}
+
+        {/* ── Header ───────────────────────────────────────── */}
         <div className="modal__header">
           <h2 className="modal__title" id="modal-title">Create New Task</h2>
-          <button
-            className="modal__close"
-            onClick={onClose}
-            aria-label="Close modal"
-          >
+          <button className="modal__close" onClick={onClose} aria-label="Close modal">
             ✕
           </button>
         </div>
 
-        {/* Form */}
+        {/* ── Form ─────────────────────────────────────────── */}
         <form onSubmit={handleSubmit} noValidate>
           <div className="modal__body">
 
-            {/* ── Task Name (controlled + validated) ────────── */}
+            {/* Task Name */}
             <div className="modal__field">
               <div className="modal__label-row">
                 <label className="modal__label" htmlFor="task-title">
@@ -160,24 +163,49 @@ function NewTaskModal({ onClose, onSubmit }) {
               />
             </div>
 
-            {/* Priority + Column (side by side) */}
+            {/* Priority + Status (side by side) */}
             <div style={{ display: 'flex', gap: '16px' }}>
+
+              {/* ── Priority dropdown ────────────────────────── */}
               <div className="modal__field" style={{ flex: 1 }}>
                 <label className="modal__label" htmlFor="task-priority">
                   Priority
                 </label>
-                <select
-                  id="task-priority"
-                  className="modal__select"
-                  name="priority"
-                  defaultValue="Medium"
+
+                {/* Wrapper positions the colour swatch inside the select */}
+                <div
+                  className="priority-select-wrapper"
+                  style={{ '--p-color': activePriority.color, '--p-bg': activePriority.bg }}
                 >
-                  {PRIORITIES.map((p) => (
-                    <option key={p} value={p}>{p}</option>
-                  ))}
-                </select>
+                  <span className="priority-select-wrapper__dot" aria-hidden="true" />
+                  <select
+                    id="task-priority"
+                    className="modal__select priority-select"
+                    name="priority"
+                    value={priority}
+                    onChange={(e) => setPriority(e.target.value)}
+                  >
+                    {PRIORITY_OPTIONS.map((p) => (
+                      <option key={p.value} value={p.value}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Colour-coded pill preview below the select */}
+                <span
+                  className="priority-preview-pill"
+                  style={{
+                    color:      activePriority.color,
+                    background: activePriority.bg,
+                  }}
+                >
+                  {activePriority.label}
+                </span>
               </div>
 
+              {/* Status */}
               <div className="modal__field" style={{ flex: 1 }}>
                 <label className="modal__label" htmlFor="task-column">
                   Status
@@ -212,20 +240,17 @@ function NewTaskModal({ onClose, onSubmit }) {
 
           </div>
 
-          {/* Footer */}
+          {/* ── Footer ─────────────────────────────────────── */}
           <div className="modal__footer">
             <button type="button" className="btn-cancel" onClick={onClose}>
               Cancel
             </button>
-            <button
-              type="submit"
-              className="btn-submit"
-              aria-disabled={titleIsInvalid}
-            >
+            <button type="submit" className="btn-submit" aria-disabled={titleIsInvalid}>
               Create Task
             </button>
           </div>
         </form>
+
       </div>
     </div>
   )
