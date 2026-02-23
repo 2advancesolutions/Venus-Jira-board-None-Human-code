@@ -1,3 +1,5 @@
+import './TaskCard.css'
+
 // Priority meta: label + colour token
 const PRIORITY_META = {
   critical: { label: 'Critical', color: '#de350b' },
@@ -15,7 +17,7 @@ function initials(name = '') {
     .join('')
 }
 
-// Deterministic avatar background from name
+// Deterministic avatar background derived from name
 const AVATAR_COLORS = [
   '#0052cc', '#6554c0', '#00875a', '#ff5630',
   '#ff991f', '#36b37e', '#0065ff', '#403294',
@@ -42,12 +44,9 @@ function TaskCard({ task }) {
   const pMeta = PRIORITY_META[priority] ?? PRIORITY_META.low
 
   return (
-    <div className="task-card">
+    <div className="task-card" style={{ '--priority-color': pMeta.color }}>
       {/* Priority badge */}
-      <span
-        className="task-card__priority"
-        style={{ '--priority-color': pMeta.color }}
-      >
+      <span className="task-card__priority">
         {pMeta.label}
       </span>
 
@@ -59,7 +58,7 @@ function TaskCard({ task }) {
         <p className="task-card__description">{description}</p>
       )}
 
-      {/* Footer: assignee avatar */}
+      {/* Footer: assignee avatar + name */}
       {assignee && (
         <div className="task-card__footer">
           <span
