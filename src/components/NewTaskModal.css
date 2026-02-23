@@ -1,257 +1,298 @@
-/* ── Backdrop ─────────────────────────────────────────────── */
+/* ─────────────────────────────────────────────────────────── */
+/* New Task Modal (shadcn/ui Dialog/Sheet style)              */
+/* Modern modal with smooth animations and form styling       */
+/* ─────────────────────────────────────────────────────────── */
+
+/* ── Backdrop (Dialog Overlay) ────────────────────────────── */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(9, 30, 66, 0.54);
+  background: hsl(222.2 84% 4.9% / 0.8);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
-  animation: backdrop-in 0.15s ease;
+  z-index: 50;
+  animation: backdrop-in var(--transition-base) ease;
+  padding: var(--space-4);
 }
 
 @keyframes backdrop-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-/* ── Modal panel ──────────────────────────────────────────── */
+/* ── Modal Panel (Dialog Content) ─────────────────────────── */
 .modal {
-  background: #ffffff;
-  border-radius: 8px;
-  box-shadow: 0 8px 32px rgba(9, 30, 66, 0.28);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
   width: 100%;
-  max-width: 520px;
-  /* Allow the modal to scroll internally on short viewports */
-  max-height: calc(100vh - 32px);
-  margin: 16px;
+  max-width: 540px;
+  max-height: calc(100vh - 96px);
   display: flex;
   flex-direction: column;
-  animation: modal-in 0.18s ease;
+  animation: modal-in var(--transition-base) ease;
+  overflow: hidden;
 }
 
 @keyframes modal-in {
-  from { opacity: 0; transform: translateY(-12px) scale(0.97); }
-  to   { opacity: 1; transform: translateY(0)    scale(1);    }
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
-/* ── Header ───────────────────────────────────────────────── */
+/* ── Header (Dialog Header) ───────────────────────────────── */
 .modal__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 24px 16px;
-  border-bottom: 1px solid #ebecf0;
-  /* Stays pinned while body scrolls */
+  padding: var(--space-6) var(--space-6) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
   flex-shrink: 0;
 }
 
 .modal__title {
   margin: 0;
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #172b4d;
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+  line-height: var(--leading-tight);
+  letter-spacing: -0.01em;
 }
 
 .modal__close {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 32px;
   height: 32px;
   border: none;
   background: transparent;
-  border-radius: 4px;
+  border-radius: var(--radius);
   cursor: pointer;
-  color: #5e6c84;
-  font-size: 1.2rem;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xl);
   line-height: 1;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition: background var(--transition-fast),
+              color var(--transition-fast);
 }
 
-.modal__close:hover  { background: #ebecf0; color: #172b4d; }
+.modal__close:hover {
+  background: var(--color-bg-subtle);
+  color: var(--color-text-primary);
+}
 
 .modal__close:focus-visible {
-  outline: 3px solid #4c9aff;
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
 }
 
-/* ── Body ─────────────────────────────────────────────────── */
+/* ── Body (Dialog Body with Form) ─────────────────────────── */
 .modal__body {
-  padding: 20px 24px;
+  padding: var(--space-6);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-5);
   overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
-/* ── Form fields ──────────────────────────────────────────── */
+/* ── Form Fields ──────────────────────────────────────────── */
 .modal__field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
-/* Label row: label left, char counter right */
+/* Label Row: Label left, char counter right */
 .modal__label-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  gap: var(--space-2);
 }
 
 .modal__label {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #5e6c84;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--color-text-primary);
+  line-height: var(--leading-tight);
 }
 
-/* "— optional" suffix — smaller, not uppercase, lighter */
+/* Optional Suffix */
 .modal__optional {
-  font-size: 0.72rem;
-  font-weight: 400;
-  color: #8993a4;
-  text-transform: none;
-  letter-spacing: 0;
-  margin-left: 2px;
+  font-size: var(--text-xs);
+  font-weight: var(--font-normal);
+  color: var(--color-text-tertiary);
+  margin-left: var(--space-1);
 }
 
-/* Required asterisk */
+/* Required Asterisk */
 .modal__required {
-  color: #de350b;
-  margin-left: 2px;
+  color: var(--color-danger);
+  margin-left: var(--space-1);
 }
 
-/* Character counter (shared by title & description) */
+/* Character Counter */
 .modal__char-count {
-  font-size: 0.75rem;
-  color: #8993a4;
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
   font-variant-numeric: tabular-nums;
-  transition: color 0.15s ease;
+  font-weight: var(--font-medium);
+  transition: color var(--transition-fast);
 }
 
 .modal__char-count--warn {
-  color: #de350b;
-  font-weight: 700;
+  color: var(--color-danger);
+  font-weight: var(--font-semibold);
 }
 
-/* ── Shared input / textarea / select base ─────────────────── */
+/* ── Shared Input Styles (shadcn/ui Input) ────────────────── */
 .modal__input,
 .modal__textarea,
 .modal__select {
   width: 100%;
-  padding: 8px 10px;
-  border: 2px solid #dfe1e6;
-  border-radius: 4px;
-  font-size: 0.9rem;
-  color: #172b4d;
-  background: #fafbfc;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+  background: var(--color-bg-surface);
+  transition: border-color var(--transition-fast),
+              box-shadow var(--transition-fast),
+              background var(--transition-fast);
   box-sizing: border-box;
-  font-family: inherit;
+  font-family: var(--font-sans);
+  line-height: var(--leading-normal);
+}
+
+.modal__input::placeholder,
+.modal__textarea::placeholder {
+  color: var(--color-text-tertiary);
 }
 
 .modal__input:focus,
 .modal__textarea:focus,
 .modal__select:focus {
   outline: none;
-  border-color: #4c9aff;
-  box-shadow: 0 0 0 2px rgba(76, 154, 255, 0.25);
-  background: #ffffff;
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 3px hsl(221.2 83.2% 53.3% / 0.15);
 }
 
-/* Error state */
-.modal__input--error          { border-color: #de350b; background: #fff8f6; }
-.modal__input--error:focus    { border-color: #de350b; box-shadow: 0 0 0 2px rgba(222, 53, 11, 0.2); }
+.modal__input:disabled,
+.modal__textarea:disabled,
+.modal__select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
-/* Inline error message */
+/* Error State */
+.modal__input--error {
+  border-color: var(--color-danger);
+  background: hsl(0 84.2% 60.2% / 0.05);
+}
+
+.modal__input--error:focus {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px hsl(0 84.2% 60.2% / 0.15);
+}
+
+/* Inline Error Message */
 .modal__error-msg {
-  font-size: 0.8rem;
-  color: #de350b;
-  font-weight: 500;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+  font-weight: var(--font-medium);
   display: flex;
   align-items: center;
-  gap: 4px;
-  animation: error-in 0.15s ease;
+  gap: var(--space-1);
+  animation: error-in var(--transition-fast) ease;
 }
 
 @keyframes error-in {
-  from { opacity: 0; transform: translateY(-4px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* Base textarea tweaks */
+/* Textarea Specific */
 .modal__textarea {
-  resize: none;           /* auto-grow handles sizing; manual resize disabled */
-  min-height: 80px;
-  overflow: hidden;       /* hides scrollbar while auto-grow is active */
-  line-height: 1.5;
-}
-
-/* ── Description field wrapper ────────────────────────────── */
-/*
- * Wraps the textarea + its footer stats/hint inside a bordered
- * container so the footer appears visually attached to the field.
- */
-.desc-field {
-  border: 2px solid #dfe1e6;
-  border-radius: 4px;
-  background: #fafbfc;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  resize: none;
+  min-height: 96px;
   overflow: hidden;
 }
 
-/* When field has content, give the border a subtle accent */
-.desc-field--has-content {
-  border-color: #c1c7d0;
+/* ── Description Field Wrapper ────────────────────────────── */
+.desc-field {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg-surface);
+  transition: border-color var(--transition-fast),
+              box-shadow var(--transition-fast);
+  overflow: hidden;
 }
 
-/* Textarea inside the wrapper — remove its own border so only
-   the wrapper border is visible */
+.desc-field--has-content {
+  border-color: var(--color-border-hover);
+}
+
 .desc-field__textarea {
   border: none !important;
   box-shadow: none !important;
-  border-radius: 4px 4px 0 0;
+  border-radius: var(--radius) var(--radius) 0 0;
   background: transparent;
   margin: 0;
 }
 
-/* Focus styles bubble up to the wrapper */
 .desc-field:focus-within {
-  border-color: #4c9aff;
-  box-shadow: 0 0 0 2px rgba(76, 154, 255, 0.25);
-  background: #ffffff;
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 3px hsl(221.2 83.2% 53.3% / 0.15);
 }
 
 .desc-field:focus-within .desc-field__textarea {
   background: transparent;
 }
 
-/* Footer bar below the textarea */
 .desc-field__footer {
   display: flex;
   align-items: center;
-  padding: 4px 10px 6px;
-  border-top: 1px solid #ebecf0;
-  min-height: 24px;
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--color-border);
+  min-height: 32px;
+  background: var(--color-bg-subtle);
 }
 
-/* Placeholder hint shown when the field is empty */
 .desc-field__hint {
-  font-size: 0.72rem;
-  color: #b3bac5;
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
   font-style: italic;
 }
 
-/* Live word/char stats shown once the user starts typing */
 .desc-field__stats {
-  font-size: 0.72rem;
-  color: #8993a4;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
   font-variant-numeric: tabular-nums;
+  font-weight: var(--font-medium);
 }
 
-/* ── Priority select wrapper ──────────────────────────────── */
+/* ── Priority Select Wrapper ──────────────────────────────── */
 .priority-select-wrapper {
   position: relative;
   display: flex;
@@ -260,76 +301,273 @@
 
 .priority-select-wrapper__dot {
   position: absolute;
-  left: 10px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--p-color, #8993a4);
+  left: var(--space-3);
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--p-color, var(--color-text-tertiary));
   pointer-events: none;
   z-index: 1;
   flex-shrink: 0;
-  transition: background 0.15s ease;
+  transition: background var(--transition-fast);
+  border: 1px solid hsl(0 0% 100% / 0.5);
+  box-shadow: var(--shadow-sm);
 }
 
 .priority-select {
-  padding-left: 28px;
-  border-left: 3px solid var(--p-color, #dfe1e6);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  padding-left: calc(var(--space-3) + 20px);
+  border-left: 3px solid var(--p-color, var(--color-border));
+  transition: border-color var(--transition-fast);
 }
 
-.priority-select:focus { border-left-color: var(--p-color, #4c9aff); }
+.priority-select:focus {
+  border-left-color: var(--color-border-focus);
+}
 
-/* ── Priority preview pill ────────────────────────────────── */
+/* ── Priority Preview Pill (shadcn/ui Badge) ──────────────── */
 .priority-preview-pill {
   display: inline-flex;
   align-self: flex-start;
   align-items: center;
-  font-size: 0.68rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  border-radius: 3px;
-  padding: 2px 7px;
-  transition: color 0.15s ease, background 0.15s ease;
+  letter-spacing: 0.05em;
+  border-radius: var(--radius);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid;
+  transition: color var(--transition-fast),
+              background var(--transition-fast),
+              border-color var(--transition-fast);
 }
 
-/* ── Footer ───────────────────────────────────────────────── */
+/* ── Footer (Dialog Footer) ───────────────────────────────── */
 .modal__footer {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
-  padding: 16px 24px 20px;
-  border-top: 1px solid #ebecf0;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  border-top: 1px solid var(--color-border);
   flex-shrink: 0;
+  background: var(--color-bg-subtle);
 }
 
+/* ── Buttons (shadcn/ui Button style) ─────────────────────── */
 .btn-cancel {
-  padding: 8px 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2) var(--space-4);
+  height: 2.5rem;
   background: transparent;
-  border: 2px solid #dfe1e6;
-  border-radius: 4px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: #5e6c84;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--color-text-primary);
   cursor: pointer;
-  transition: background 0.12s ease, border-color 0.12s ease;
+  transition: background var(--transition-fast),
+              border-color var(--transition-fast),
+              color var(--transition-fast);
 }
 
-.btn-cancel:hover         { background: #ebecf0; border-color: #c1c7d0; }
-.btn-cancel:focus-visible { outline: 3px solid #4c9aff; outline-offset: 2px; }
+.btn-cancel:hover {
+  background: var(--color-bg-subtle);
+  border-color: var(--color-border-hover);
+}
+
+.btn-cancel:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
 
 .btn-submit {
-  padding: 8px 18px;
-  background: #0052cc;
-  border: 2px solid #0052cc;
-  border-radius: 4px;
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2) var(--space-4);
+  height: 2.5rem;
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-primary-foreground);
   cursor: pointer;
-  transition: background 0.12s ease, border-color 0.12s ease;
+  transition: background var(--transition-fast),
+              border-color var(--transition-fast),
+              box-shadow var(--transition-fast),
+              transform var(--transition-fast);
 }
 
-.btn-submit:hover         { background: #0065ff; border-color: #0065ff; }
-.btn-submit:active        { background: #003d99; border-color: #003d99; }
-.btn-submit:focus-visible { outline: 3px solid #4c9aff; outline-offset: 2px; }
+.btn-submit:hover {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-submit:active {
+  background: var(--color-primary-active);
+  border-color: var(--color-primary-active);
+  transform: translateY(1px);
+}
+
+.btn-submit:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+.btn-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Accessibility: Reduced Motion ────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop,
+  .modal,
+  .modal__error-msg {
+    animation: none;
+  }
+  
+  .modal__input,
+  .modal__textarea,
+  .modal__select,
+  .modal__close,
+  .btn-cancel,
+  .btn-submit,
+  .priority-select-wrapper__dot,
+  .priority-preview-pill,
+  .desc-field {
+    transition: none;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────── */
+/* Responsive Design — Mobile First                           */
+/* ─────────────────────────────────────────────────────────── */
+
+/* ── Mobile (< 640px) ─────────────────────────────────────── */
+@media (max-width: 639px) {
+  .modal-backdrop {
+    padding: var(--space-2);
+    align-items: flex-end;
+  }
+
+  .modal {
+    max-width: 100%;
+    max-height: calc(100vh - 32px);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    animation: modal-in-mobile var(--transition-base) ease;
+  }
+
+  @keyframes modal-in-mobile {
+    from {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .modal__header {
+    padding: var(--space-4) var(--space-4) var(--space-3);
+  }
+
+  .modal__title {
+    font-size: var(--text-base);
+  }
+
+  .modal__body {
+    padding: var(--space-4);
+    gap: var(--space-4);
+  }
+
+  .modal__footer {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    flex-direction: column-reverse;
+    gap: var(--space-2);
+  }
+
+  .btn-cancel,
+  .btn-submit {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .modal__label {
+    font-size: var(--text-xs);
+  }
+
+  .modal__input,
+  .modal__textarea,
+  .modal__select {
+    font-size: var(--text-base);
+    padding: var(--space-3);
+  }
+
+  .modal__textarea {
+    min-height: 80px;
+  }
+}
+
+/* ── Tablet (640px - 1023px) ──────────────────────────────── */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .modal {
+    max-width: 90%;
+  }
+
+  .modal__header {
+    padding: var(--space-5) var(--space-5) var(--space-3);
+  }
+
+  .modal__title {
+    font-size: var(--text-lg);
+  }
+
+  .modal__body {
+    padding: var(--space-5);
+    gap: var(--space-4);
+  }
+
+  .modal__footer {
+    padding: var(--space-4) var(--space-5) var(--space-5);
+  }
+}
+
+/* ── Desktop (>= 1024px) ──────────────────────────────────── */
+@media (min-width: 1024px) {
+  .modal {
+    max-width: 560px;
+  }
+
+  .modal__body {
+    gap: var(--space-5);
+  }
+}
+
+/* ── Large Desktop (>= 1440px) ────────────────────────────── */
+@media (min-width: 1440px) {
+  .modal {
+    max-width: 600px;
+  }
+}
+
+/* ── Touch Device Support ─────────────────────────────────── */
+@media (hover: none) and (pointer: coarse) {
+  .modal__input,
+  .modal__textarea,
+  .modal__select,
+  .btn-cancel,
+  .btn-submit,
+  .modal__close {
+    min-height: 44px;
+  }
+
+  .modal__close {
+    width: 44px;
+    height: 44px;
+  }
+}
