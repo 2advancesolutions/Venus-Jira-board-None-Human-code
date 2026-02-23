@@ -6,6 +6,7 @@
   background: #f0f2f5;
 }
 
+/* ── Header ───────────────────────────────────────────────── */
 .app__header {
   padding: 14px 24px;
   background: #0052cc;
@@ -56,6 +57,7 @@
   outline-offset: 2px;
 }
 
+/* ── Main content area ────────────────────────────────────── */
 .app__main {
   flex: 1;
   padding: 24px;
@@ -109,6 +111,7 @@
   text-align: center;
 }
 
+/* ── Cards list — reset <ul> defaults ─────────────────────── */
 .column__cards {
   flex: 1;
   padding: 10px;
@@ -116,6 +119,17 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+
+  /* Reset list styles */
+  list-style: none;
+  margin: 0;
+}
+
+/* Reset <li> wrapper around each card */
+.column__card-item {
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }
 
 /* ── Column accent colours ────────────────────────────────── */
