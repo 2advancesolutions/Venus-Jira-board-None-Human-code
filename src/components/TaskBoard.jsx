@@ -1,3 +1,5 @@
+import TaskCard from './TaskCard'
+
 const COLUMNS = [
   { id: 'backlog',     label: 'Backlog' },
   { id: 'todo',        label: 'To Do' },
@@ -7,20 +9,37 @@ const COLUMNS = [
   { id: 'done',        label: 'Done' },
 ]
 
-function TaskBoard() {
+/**
+ * TaskBoard
+ * Props:
+ *   tasks: Array<{
+ *     id: string,
+ *     title: string,
+ *     description?: string,
+ *     priority: 'critical' | 'high' | 'medium' | 'low',
+ *     column: string,   // one of the COLUMNS ids
+ *     assignee?: string,
+ *   }>
+ */
+function TaskBoard({ tasks = [] }) {
   return (
     <div className="board">
-      {COLUMNS.map((col) => (
-        <div key={col.id} className={`column column--${col.id}`}>
-          <div className="column__header">
-            <h2 className="column__title">{col.label}</h2>
-            <span className="column__count">0</span>
+      {COLUMNS.map((col) => {
+        const columnTasks = tasks.filter((t) => t.column === col.id)
+        return (
+          <div key={col.id} className={`column column--${col.id}`}>
+            <div className="column__header">
+              <h2 className="column__title">{col.label}</h2>
+              <span className="column__count">{columnTasks.length}</span>
+            </div>
+            <div className="column__cards">
+              {columnTasks.map((task) => (
+                <TaskCard key={task.id} task={task} />
+              ))}
+            </div>
           </div>
-          <div className="column__cards">
-            {/* Task cards will be rendered here */}
-          </div>
-        </div>
-      ))}
+        )
+      })}
     </div>
   )
 }
